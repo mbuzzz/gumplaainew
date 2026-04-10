@@ -1,0 +1,757 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;700;800&display=swap');
+@import 'tailwindcss';
+@import '../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+/* ─────────────────────────────────────────────
+   DESIGN TOKENS: MECHA / GUNDAM UI
+───────────────────────────────────────────── */
+@theme {
+    /* Typography */
+    --font-sans: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, 'Fira Code', monospace;
+
+    /* Brand / Mecha Palette */
+    --color-brand-100: #dbeafe;
+    --color-brand-500: #3b82f6;
+    --color-brand-600: #2563eb;
+    --color-brand-700: #1d4ed8;   /* Armor Blue */
+    --color-brand-800: #1e40af;
+
+    /* Base Armor & Inner Frame */
+    --color-surface: #ffffff;
+    --color-surface-base: #f8fafc; /* slate-50 */
+    --color-frame-900: #0f172a;    /* slate-900 */
+    --color-frame-800: #1e293b;    /* slate-800 */
+    
+    /* Semantic Colors */
+    --color-thruster-red: #dc2626;  /* red-600 */
+    --color-vfin-yellow: #fbbf24;   /* amber-400 */
+    --color-sensor-green: #10b981;  /* emerald-500 */
+
+    /* Brutalist shadows */
+    --shadow-solid:      4px 4px 0px 0px rgba(15,23,42,1);
+    --shadow-solid-sm:   2px 2px 0px 0px rgba(15,23,42,1);
+    --shadow-solid-hover:6px 6px 0px 0px rgba(15,23,42,1);
+
+    /* Radii system — sharp & mechanical */
+    --radius-card:  0.25rem;  /* 4px */
+    --radius-input: 0.125rem; /* 2px */
+    --radius-badge: 0px;      /* 0px – perfectly boxy */
+}
+
+/* ─────────────────────────────────────────────
+   GLOBAL BASE
+───────────────────────────────────────────── */
+@layer base {
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+        background-color: var(--color-surface-base);
+    }
+
+    /* Focus ring - V-Fin Amber outline */
+    :focus-visible {
+        outline: 2px solid var(--color-vfin-yellow);
+        outline-offset: 2px;
+    }
+}
+
+/* ─────────────────────────────────────────────
+   COMPONENT UTILITIES
+───────────────────────────────────────────── */
+@layer components {
+
+    /* ── Card base - Mecha Bento Panel ── */
+    .ui-card {
+        background: var(--color-surface);
+        border-radius: var(--radius-card);
+        border: 2px solid var(--color-frame-900);
+        box-shadow: var(--shadow-solid);
+        transition: transform 100ms ease-in, box-shadow 100ms ease-in;
+    }
+    .dark .ui-card {
+        background: var(--color-frame-800);
+        border-color: #000;
+        box-shadow: 4px 4px 0px 0px rgba(0,0,0,1);
+    }
+    .ui-card.interactive:hover {
+        transform: translate(-2px, -2px);
+        box-shadow: var(--shadow-solid-hover);
+    }
+
+    /* ── Input base ── */
+    .ui-input {
+        display: block; width: 100%;
+        padding: 0.625rem 1rem;
+        font-size: 0.875rem; line-height: 1.5;
+        font-family: var(--font-sans);
+        color: var(--color-frame-900);
+        background: var(--color-surface-base);
+        border: 2px solid #cbd5e1;
+        border-radius: var(--radius-input);
+        transition: all 100ms ease-in;
+    }
+    .ui-input:focus { 
+        outline: none; 
+        background: var(--color-surface);
+        border-color: var(--color-brand-700); 
+        box-shadow: none; 
+    }
+
+    /* ── Mecha Buttons ── */
+    .ui-btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        font-weight: 700; font-size: 0.875rem; line-height: 1.25;
+        text-transform: uppercase; letter-spacing: 0.05em;
+        border-radius: var(--radius-input);
+        border: 2px solid var(--color-frame-900);
+        padding: 0.5rem 1.25rem; height: 2.25rem;
+        transition: all 100ms ease-in;
+        cursor: pointer; user-select: none;
+        box-shadow: var(--shadow-solid-sm);
+    }
+    .ui-btn:active { 
+        transform: translateY(2px); 
+        box-shadow: none;
+    }
+    .ui-btn-primary   { background: var(--color-brand-700); color: white; }
+    .ui-btn-primary:hover  { background: var(--color-frame-900); }
+    .ui-btn-danger    { background: var(--color-thruster-red); color: white; }
+    .ui-btn-danger:hover  { background: #991b1b; }
+
+    /* ── Kanban drag ── */
+    .sortable-ghost  { opacity: 1; background: var(--color-brand-100); border: 2px dashed var(--color-brand-700); }
+    .sortable-drag   { box-shadow: var(--shadow-solid-hover); cursor: grabbing !important; }
+    .ghost-board     { border: 2px dashed var(--color-frame-900) !important; background: var(--color-surface-base) !important; }
+}
+
+/* ═══════════════════════════════════════════════════
+   FILAMENT PANEL — MECHA BRUTALIST OVERRIDES
+   Seluruh komponen Filament PHP admin panel
+═══════════════════════════════════════════════════ */
+
+/* ──────────────────────────────────────────────────
+   1. LAYOUT: Sidebar, Topbar, Main Content
+────────────────────────────────────────────────── */
+
+/* Sidebar */
+.fi-sidebar {
+    border-right: 2px solid var(--color-frame-900) !important;
+    box-shadow: none !important;
+}
+.dark .fi-sidebar {
+    border-right-color: #000 !important;
+}
+
+/* Sidebar brand/logo area */
+.fi-sidebar-header {
+    border-bottom: 2px solid var(--color-frame-900) !important;
+    padding: 1rem !important;
+}
+
+/* Sidebar nav item */
+.fi-sidebar-nav-item-button {
+    border-radius: 0 !important;
+    font-weight: 700 !important;
+    font-size: 0.75rem !important;
+    letter-spacing: 0.05em !important;
+    text-transform: uppercase !important;
+    transition: all 100ms ease-in !important;
+    border-left: 2px solid transparent !important;
+}
+.fi-sidebar-nav-item-button:hover {
+    background-color: var(--color-frame-900) !important;
+    color: white !important;
+    border-left-color: var(--color-vfin-yellow) !important;
+}
+.fi-sidebar-nav-item-button.fi-active,
+.fi-sidebar-nav-item-button[aria-current="page"] {
+    background-color: var(--color-brand-700) !important;
+    color: white !important;
+    border-left: 3px solid var(--color-vfin-yellow) !important;
+    border-radius: 0 !important;
+}
+
+/* Nav group labels */
+.fi-sidebar-group-label {
+    font-family: var(--font-mono) !important;
+    font-size: 0.6rem !important;
+    letter-spacing: 0.2em !important;
+    text-transform: uppercase !important;
+    color: #64748b !important;
+    font-weight: 700 !important;
+    padding-left: 0.75rem !important;
+    border-left: 2px solid #334155 !important;
+}
+
+/* Topbar */
+.fi-topbar {
+    border-bottom: 2px solid var(--color-frame-900) !important;
+    box-shadow: none !important;
+}
+.dark .fi-topbar {
+    border-bottom-color: #000 !important;
+}
+
+/* Page content wrapper */
+.fi-main {
+    background-color: var(--color-surface-base) !important;
+}
+
+/* Page header */
+.fi-header {
+    border-bottom: 2px solid #e2e8f0 !important;
+    margin-bottom: 1.25rem !important;
+}
+.fi-header-heading {
+    font-weight: 800 !important;
+    letter-spacing: -0.025em !important;
+    font-size: 1.375rem !important;
+    text-transform: uppercase !important;
+}
+
+/* ──────────────────────────────────────────────────
+   2. TABLES — Mecha data grid
+────────────────────────────────────────────────── */
+
+/* Table wrapper */
+.fi-ta-ctn {
+    border-radius: var(--radius-card) !important;
+    border: 2px solid var(--color-frame-900) !important;
+    box-shadow: var(--shadow-solid) !important;
+    overflow: hidden !important;
+}
+
+/* Table itself */
+.fi-ta-table {
+    border-collapse: collapse !important;
+}
+
+/* Table header row */
+.fi-ta-header-row {
+    background-color: var(--color-frame-900) !important;
+    border-bottom: 2px solid var(--color-frame-900) !important;
+}
+
+/* Table header cells */
+.fi-ta-header-cell {
+    font-family: var(--font-mono) !important;
+    font-size: 0.6rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.15em !important;
+    color: #94a3b8 !important;
+    background-color: var(--color-frame-900) !important;
+    border-right: 1px solid #1e293b !important;
+    padding: 0.75rem 1rem !important;
+}
+
+/* Table body rows */
+.fi-ta-row {
+    border-bottom: 1px solid #e2e8f0 !important;
+    transition: background-color 100ms ease-in !important;
+}
+.fi-ta-row:hover {
+    background-color: #f1f5f9 !important;
+}
+
+/* Table cells */
+.fi-ta-cell {
+    padding: 0.75rem 1rem !important;
+    font-size: 0.8125rem !important;
+    border-right: 1px solid #f1f5f9 !important;
+}
+
+/* Table search/filter bar */
+.fi-ta-filters-ctn,
+.fi-ta-search-field-ctn {
+    border-bottom: 2px solid #e2e8f0 !important;
+    background-color: #f8fafc !important;
+    padding: 0.75rem 1rem !important;
+}
+
+/* Table actions bar */
+.fi-ta-actions {
+    border-top: 2px solid var(--color-frame-900) !important;
+    background-color: #f8fafc !important;
+    padding: 0.75rem 1rem !important;
+}
+
+/* Table pagination */
+.fi-ta-pagination {
+    border-top: 2px solid #e2e8f0 !important;
+    background-color: #f8fafc !important;
+}
+.fi-pagination-item-btn {
+    border-radius: 0 !important;
+    border: 2px solid #e2e8f0 !important;
+    font-family: var(--font-mono) !important;
+    font-weight: 700 !important;
+    font-size: 0.7rem !important;
+    transition: all 100ms ease-in !important;
+}
+.fi-pagination-item-btn:hover {
+    background-color: var(--color-frame-900) !important;
+    color: white !important;
+    border-color: var(--color-frame-900) !important;
+}
+.fi-pagination-item-btn[aria-current="page"] {
+    background-color: var(--color-brand-700) !important;
+    color: white !important;
+    border-color: var(--color-brand-700) !important;
+}
+
+/* Table empty state */
+.fi-ta-empty-state {
+    padding: 3rem !important;
+    text-align: center !important;
+}
+.fi-ta-empty-state-icon {
+    color: #cbd5e1 !important;
+}
+.fi-ta-empty-state-heading {
+    font-family: var(--font-mono) !important;
+    font-size: 0.75rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.15em !important;
+    color: #64748b !important;
+}
+
+/* ──────────────────────────────────────────────────
+   3. FORMS — Input, Select, Textarea
+────────────────────────────────────────────────── */
+
+/* Form section heading */
+.fi-section-header-heading {
+    font-weight: 800 !important;
+    font-size: 0.75rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.1em !important;
+    font-family: var(--font-mono) !important;
+    color: var(--color-frame-900) !important;
+}
+.fi-section-header {
+    border-bottom: 2px solid #e2e8f0 !important;
+    background-color: #f8fafc !important;
+    padding: 0.75rem 1rem !important;
+    border-left: 3px solid var(--color-brand-700) !important;
+}
+.fi-section {
+    border: 2px solid #e2e8f0 !important;
+    border-radius: var(--radius-card) !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+}
+
+/* Label */
+.fi-fo-field-wrp-label {
+    font-family: var(--font-mono) !important;
+    font-size: 0.6875rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.1em !important;
+    color: #475569 !important;
+}
+
+/* Input, Textarea */
+.fi-input,
+.fi-fo-text-input,
+.fi-fo-textarea {
+    border-radius: var(--radius-input) !important;
+    border: 2px solid #cbd5e1 !important;
+    background-color: #f8fafc !important;
+    font-family: var(--font-sans) !important;
+    font-size: 0.875rem !important;
+    transition: all 100ms ease-in !important;
+    box-shadow: none !important;
+}
+.fi-input:focus,
+.fi-fo-text-input:focus,
+.fi-fo-textarea:focus {
+    border-color: var(--color-brand-700) !important;
+    background-color: white !important;
+    outline: none !important;
+    box-shadow: none !important;
+    ring: none !important;
+}
+
+/* Select */
+.fi-select-input {
+    border-radius: var(--radius-input) !important;
+    border: 2px solid #cbd5e1 !important;
+    background-color: #f8fafc !important;
+    font-size: 0.875rem !important;
+    transition: all 100ms ease-in !important;
+    box-shadow: none !important;
+}
+.fi-select-input:focus {
+    border-color: var(--color-brand-700) !important;
+    background-color: white !important;
+    box-shadow: none !important;
+}
+
+/* Toggle */
+.fi-toggle {
+    border-radius: 2px !important;
+}
+.fi-toggle-indicator {
+    border-radius: 1px !important;
+}
+
+/* Checkbox */
+.fi-checkbox-input {
+    border-radius: 2px !important;
+    border: 2px solid #94a3b8 !important;
+}
+.fi-checkbox-input:checked {
+    background-color: var(--color-brand-700) !important;
+    border-color: var(--color-brand-700) !important;
+}
+
+/* Radio */
+.fi-radio-input {
+    border: 2px solid #94a3b8 !important;
+}
+.fi-radio-input:checked {
+    border-color: var(--color-brand-700) !important;
+}
+
+/* Date picker */
+.fi-fo-date-time-picker-input {
+    border-radius: var(--radius-input) !important;
+    border: 2px solid #cbd5e1 !important;
+    font-family: var(--font-mono) !important;
+}
+
+/* ──────────────────────────────────────────────────
+   4. BUTTONS — Actions, CTA
+────────────────────────────────────────────────── */
+
+/* All Filament buttons */
+.fi-btn {
+    border-radius: var(--radius-input) !important;
+    font-weight: 700 !important;
+    font-size: 0.75rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.075em !important;
+    transition: all 100ms ease-in !important;
+    box-shadow: var(--shadow-solid-sm) !important;
+}
+.fi-btn:active {
+    transform: translateY(2px) !important;
+    box-shadow: none !important;
+}
+
+/* Primary */
+.fi-btn-color-primary {
+    background-color: var(--color-brand-700) !important;
+    border: 2px solid #1e3a8a !important;
+    color: white !important;
+}
+.fi-btn-color-primary:hover {
+    background-color: var(--color-frame-900) !important;
+    border-color: var(--color-frame-900) !important;
+}
+
+/* Danger */
+.fi-btn-color-danger {
+    background-color: var(--color-thruster-red) !important;
+    border: 2px solid #991b1b !important;
+    color: white !important;
+}
+.fi-btn-color-danger:hover {
+    background-color: #991b1b !important;
+}
+
+/* Success */
+.fi-btn-color-success {
+    background-color: var(--color-sensor-green) !important;
+    border: 2px solid #065f46 !important;
+    color: white !important;
+}
+
+/* Warning */
+.fi-btn-color-warning {
+    background-color: var(--color-vfin-yellow) !important;
+    border: 2px solid #92400e !important;
+    color: var(--color-frame-900) !important;
+}
+
+/* Gray / secondary */
+.fi-btn-color-gray {
+    background-color: white !important;
+    border: 2px solid #cbd5e1 !important;
+    color: var(--color-frame-900) !important;
+    box-shadow: var(--shadow-solid-sm) !important;
+}
+.fi-btn-color-gray:hover {
+    background-color: #f1f5f9 !important;
+    border-color: var(--color-frame-900) !important;
+}
+
+/* Table row action buttons */
+.fi-ta-row-action {
+    border-radius: var(--radius-input) !important;
+    font-size: 0.6875rem !important;
+    font-weight: 700 !important;
+}
+
+/* ──────────────────────────────────────────────────
+   5. BADGES & STATUS
+────────────────────────────────────────────────── */
+
+.fi-badge {
+    border-radius: 0 !important;
+    font-family: var(--font-mono) !important;
+    font-weight: 700 !important;
+    font-size: 0.6rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.12em !important;
+    border: 1px solid currentColor !important;
+    padding: 0.125rem 0.375rem !important;
+}
+
+/* ──────────────────────────────────────────────────
+   6. CARDS & STATS WIDGETS
+────────────────────────────────────────────────── */
+
+/* Stats overview widget */
+.fi-wi-stats-overview-stat {
+    border-radius: var(--radius-card) !important;
+    border: 2px solid var(--color-frame-900) !important;
+    box-shadow: var(--shadow-solid) !important;
+    background-color: white !important;
+    transition: transform 100ms ease-in, box-shadow 100ms ease-in !important;
+    position: relative !important;
+    overflow: hidden !important;
+}
+.fi-wi-stats-overview-stat::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+    background-color: var(--color-brand-700);
+}
+.fi-wi-stats-overview-stat:hover {
+    transform: translate(-2px, -2px) !important;
+    box-shadow: var(--shadow-solid-hover) !important;
+}
+
+.fi-wi-stats-overview-stat-value {
+    font-family: var(--font-mono) !important;
+    font-size: 2rem !important;
+    font-weight: 800 !important;
+    color: var(--color-frame-900) !important;
+    letter-spacing: -0.025em !important;
+}
+
+.fi-wi-stats-overview-stat-label {
+    font-family: var(--font-mono) !important;
+    font-size: 0.6rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.15em !important;
+    color: #64748b !important;
+}
+
+.fi-wi-stats-overview-stat-desc {
+    font-size: 0.6875rem !important;
+    color: #94a3b8 !important;
+    font-family: var(--font-mono) !important;
+    font-size: 0.625rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.1em !important;
+}
+
+/* Table widget */
+.fi-wi-tbl .fi-ta-ctn {
+    box-shadow: var(--shadow-solid) !important;
+}
+
+/* ──────────────────────────────────────────────────
+   7. MODALS & DIALOGS
+────────────────────────────────────────────────── */
+
+.fi-modal-window {
+    border-radius: 0 !important;
+    border: 3px solid var(--color-frame-900) !important;
+    box-shadow: 8px 8px 0px 0px rgba(15,23,42,1) !important;
+}
+.fi-modal-header {
+    background-color: var(--color-frame-900) !important;
+    border-bottom: 2px solid #000 !important;
+    padding: 0.875rem 1.25rem !important;
+}
+.fi-modal-heading {
+    color: white !important;
+    font-family: var(--font-mono) !important;
+    font-size: 0.75rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.15em !important;
+}
+.fi-modal-close-btn {
+    color: #94a3b8 !important;
+    border-radius: 0 !important;
+}
+.fi-modal-close-btn:hover {
+    color: white !important;
+    background-color: var(--color-thruster-red) !important;
+}
+
+/* ──────────────────────────────────────────────────
+   8. NOTIFICATIONS / ALERTS
+────────────────────────────────────────────────── */
+
+.fi-notification {
+    border-radius: 0 !important;
+    border: 2px solid var(--color-frame-900) !important;
+    box-shadow: var(--shadow-solid) !important;
+}
+.fi-notification-title {
+    font-family: var(--font-mono) !important;
+    font-size: 0.75rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.1em !important;
+}
+.fi-notification-body {
+    font-size: 0.75rem !important;
+}
+
+/* Success notification */
+.fi-notification-status-success {
+    border-left: 4px solid var(--color-sensor-green) !important;
+}
+/* Danger notification */
+.fi-notification-status-danger {
+    border-left: 4px solid var(--color-thruster-red) !important;
+}
+/* Warning notification */
+.fi-notification-status-warning {
+    border-left: 4px solid var(--color-vfin-yellow) !important;
+}
+/* Info notification */
+.fi-notification-status-info {
+    border-left: 4px solid var(--color-brand-700) !important;
+}
+
+/* ──────────────────────────────────────────────────
+   9. DROPDOWN MENUS
+────────────────────────────────────────────────── */
+
+.fi-dropdown-panel {
+    border-radius: 0 !important;
+    border: 2px solid var(--color-frame-900) !important;
+    box-shadow: var(--shadow-solid) !important;
+}
+.fi-dropdown-list-item-label {
+    font-size: 0.75rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.03em !important;
+}
+.fi-dropdown-list-item:hover {
+    background-color: var(--color-frame-900) !important;
+    color: white !important;
+    border-radius: 0 !important;
+}
+
+/* ──────────────────────────────────────────────────
+   10. TABS
+────────────────────────────────────────────────── */
+
+.fi-tabs {
+    border-bottom: 2px solid var(--color-frame-900) !important;
+}
+.fi-tab {
+    border-radius: 0 !important;
+    font-family: var(--font-mono) !important;
+    font-size: 0.6875rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.1em !important;
+    transition: all 100ms ease-in !important;
+    border-bottom: 3px solid transparent !important;
+}
+.fi-tab:hover {
+    background-color: #f1f5f9 !important;
+    border-bottom-color: #94a3b8 !important;
+}
+.fi-tab[aria-selected="true"] {
+    border-bottom: 3px solid var(--color-brand-700) !important;
+    color: var(--color-brand-700) !important;
+    background-color: white !important;
+}
+
+/* ──────────────────────────────────────────────────
+   11. BREADCRUMBS
+────────────────────────────────────────────────── */
+
+.fi-breadcrumbs {
+    font-family: var(--font-mono) !important;
+    font-size: 0.6875rem !important;
+    font-weight: 600 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.1em !important;
+}
+
+/* ──────────────────────────────────────────────────
+   12. DASHBOARD HEADER (AccountWidget override)
+────────────────────────────────────────────────── */
+
+.fi-wi-account {
+    border-radius: var(--radius-card) !important;
+    border: 2px solid var(--color-frame-900) !important;
+    box-shadow: var(--shadow-solid) !important;
+    background: var(--color-frame-900) !important;
+}
+.fi-wi-account .fi-wi-account-name {
+    color: white !important;
+    font-weight: 700 !important;
+}
+.fi-wi-account .fi-wi-account-email {
+    font-family: var(--font-mono) !important;
+    font-size: 0.6875rem !important;
+    color: #94a3b8 !important;
+}
+
+/* ──────────────────────────────────────────────────
+   13. LOADING / SCANNING BAR (replaces spinner)
+────────────────────────────────────────────────── */
+
+/* Override Filament spinner with a scanning bar */
+.fi-loading-indicator {
+    border: none !important;
+    border-radius: 0 !important;
+    width: 100% !important;
+    height: 2px !important;
+    background: #e2e8f0 !important;
+    position: relative !important;
+    overflow: hidden !important;
+}
+.fi-loading-indicator::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -40%;
+    width: 40%; height: 100%;
+    background: var(--color-brand-700);
+    animation: scan-bar 1s ease-in infinite;
+}
+@keyframes scan-bar {
+    0%  { left: -40%; }
+    100%{ left: 140%; }
+}
+
+/* Wire:loading scanning bar overlay */
+[wire\:loading],
+[wire\:loading\.block] {
+    opacity: 1 !important;
+}

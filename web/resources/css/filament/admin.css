@@ -1,0 +1,89 @@
+@import '../app.css';
+
+/* ─────────────────────────────────────────────────────────
+   FILAMENT SIMPLE PAGE (Login, Register, etc.)
+   These pages use a centered card layout with no sidebar.
+───────────────────────────────────────────────────────── */
+
+/* Override the simple page card container */
+.fi-simple-page {
+    font-family: var(--font-sans) !important;
+}
+
+/* The white card box on login page */
+.fi-simple-page-content > div,
+.fi-simple-main {
+    border-radius: 0 !important;
+    border: 2px solid var(--color-frame-900) !important;
+    box-shadow: 8px 8px 0px 0px rgba(15,23,42,1) !important;
+}
+
+/* Layout background */
+.fi-simple-layout {
+    background-color: var(--color-surface-base) !important;
+    background-image:
+        linear-gradient(rgba(15,23,42,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15,23,42,0.04) 1px, transparent 1px) !important;
+    background-size: 24px 24px !important;
+}
+
+/* Login/auth form inputs — mono font */
+.fi-simple-page .fi-input,
+.fi-simple-page input[type="email"],
+.fi-simple-page input[type="password"],
+.fi-simple-page input[type="text"] {
+    border-radius: 0 !important;
+    border: 2px solid #cbd5e1 !important;
+    background-color: #f8fafc !important;
+    font-family: var(--font-mono) !important;
+    font-size: 0.875rem !important;
+    transition: all 100ms ease-in !important;
+    box-shadow: none !important;
+}
+.fi-simple-page .fi-input:focus,
+.fi-simple-page input[type="email"]:focus,
+.fi-simple-page input[type="password"]:focus,
+.fi-simple-page input[type="text"]:focus {
+    border-color: var(--color-brand-700) !important;
+    background-color: white !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* Login page form labels */
+.fi-simple-page .fi-fo-field-wrp-label label {
+    font-family: var(--font-mono) !important;
+    font-size: 0.6875rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.1em !important;
+    color: #475569 !important;
+}
+
+/* Submit / Login button on simple page */
+.fi-simple-page .fi-btn,
+.fi-simple-page button[type="submit"] {
+    border-radius: 0 !important;
+    font-family: var(--font-mono) !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.1em !important;
+    border: 2px solid var(--color-frame-900) !important;
+    box-shadow: 3px 3px 0px 0px rgba(15,23,42,1) !important;
+    transition: all 100ms ease-in !important;
+}
+.fi-simple-page .fi-btn:active,
+.fi-simple-page button[type="submit"]:active {
+    transform: translateY(2px) !important;
+    box-shadow: none !important;
+}
+
+/* Filament logo on simple page — override with Mecha brand */
+.fi-logo {
+    font-family: var(--font-mono) !important;
+    font-weight: 800 !important;
+    font-size: 1rem !important;
+    letter-spacing: 0.15em !important;
+    text-transform: uppercase !important;
+}
+
